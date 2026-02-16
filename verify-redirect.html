@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Email Verification - MedPrep Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            text-align: center;
+            padding: 50px 20px;
+            background: #0a1f44;
+            color: white;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            color: #333;
+        }
+        h2 { color: #0a1f44; margin-bottom: 20px; }
+        .btn {
+            display: inline-block;
+            padding: 14px 30px;
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin: 20px 0;
+            border: none;
+            cursor: pointer;
+        }
+        .code {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📧 Verifying Your Email</h2>
+        <p>Please wait while we redirect you back to MedPrep Pro...</p>
+        
+        <button class="btn" onclick="redirectToApp()">
+            🔄 Open MedPrep Pro App
+        </button>
+        
+        <p style="margin-top: 20px; color: #666;">
+            If the button doesn't work, copy this link and open it on your device:
+        </p>
+        <div class="code" id="appLink">Loading...</div>
+    </div>
+
+    <script>
+        function getParameterByName(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        function redirectToApp() {
+            const mode = getParameterByName('mode') || 'verifyEmail';
+            const oobCode = getParameterByName('oobCode');
+            const apiKey = getParameterByName('apiKey');
+            
+            if (oobCode) {
+                const appUrl = `medpreppro://verify-email?mode=${mode}&oobCode=${oobCode}&apiKey=${apiKey}`;
+                window.location.href = appUrl;
+                
+                // Update displayed link
+                document.getElementById('appLink').textContent = appUrl;
+            } else {
+                alert('Invalid verification link');
+            }
+        }
+
+        // Auto-run on page load
+        window.onload = function() {
+            redirectToApp();
+            
+            // Fallback if redirect doesn't happen
+            setTimeout(() => {
+                const mode = getParameterByName('mode');
+                const oobCode = getParameterByName('oobCode');
+                if (oobCode) {
+                    document.getElementById('appLink').textContent = 
+                        `medpreppro://verify-email?mode=${mode}&oobCode=${oobCode}&apiKey=${getParameterByName('apiKey')}`;
+                }
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
